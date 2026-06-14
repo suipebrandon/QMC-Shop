@@ -42,6 +42,24 @@ export const variants: Colorway[] = [
   { id: "black", name: "Triple Black", swatch: "#111317", image: "/shoes/airmax-black.png" },
 ]
 
+export type AngleView = {
+  id: string
+  label: string
+  image: string
+  /** rotation applied to the hero image for this angle, in degrees */
+  rotate: number
+}
+
+// Multi-angle views of the hero (White / Red) shoe.
+export const angleViews: AngleView[] = [
+  { id: "hero", label: "3/4 View", image: "/shoes/airmax-white-red.png", rotate: -18 },
+  { id: "side", label: "Side", image: "/shoes/angles/wr-side.png", rotate: 0 },
+  { id: "front", label: "Front", image: "/shoes/angles/wr-front.png", rotate: -6 },
+  { id: "back", label: "Heel", image: "/shoes/angles/wr-back.png", rotate: 0 },
+  { id: "top", label: "Top", image: "/shoes/angles/wr-top.png", rotate: 0 },
+  { id: "sole", label: "Sole", image: "/shoes/angles/wr-sole.png", rotate: 0 },
+]
+
 export const sizes = [40, 41, 42, 43, 44, 45]
 
 export const product = {

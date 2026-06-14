@@ -3,17 +3,32 @@
 import { useState } from "react"
 import Image from "next/image"
 import { ShoppingCart } from "lucide-react"
-import { colorways, sizes, product, type Colorway } from "@/lib/product"
+import { colorways, sizes, product, angleViews, type Colorway, type AngleView } from "@/lib/product"
 import { VariantCarousel } from "@/components/variant-carousel"
+import { AngleStrip } from "@/components/angle-strip"
 
 export function ProductDetail() {
   const [active, setActive] = useState<Colorway>(colorways[0])
   const [activeColor, setActiveColor] = useState<string>(colorways[0].id)
+  const [angleId, setAngleId] = useState<string>(angleViews[0].id)
   const [size, setSize] = useState<number>(40)
+
+  const angle = angleViews.find((a) => a.id === angleId) ?? angleViews[0]
+  // The angle views belong to the hero (White / Red) shoe. When a non-default
+  // angle is selected, it drives the hero image; otherwise the colorway does.
+  const isAngleView = angleId !== angleViews[0].id
+  const heroImage = isAngleView ? angle.image : active.image
+  const heroRotate = isAngleView ? angle.rotate : -18
+  const heroAlt = isAngleView
+    ? `${product.name} — ${angle.label} view`
+    : `${product.name} in ${active.name}`
+  // re-trigger the fade animation on any change
+  const heroKey = isAngleView ? `angle-${angle.id}` : `color-${active.id}`
 
   function selectColorway(c: Colorway) {
     setActive(c)
     setActiveColor(c.id)
+    setAngleId(angleViews[0].id)
   }
 
   function selectVariant(v: Colorway) {
@@ -21,10 +36,16 @@ export function ProductDetail() {
     // sync swatch if the variant matches one of the colorways
     const match = colorways.find((c) => c.id === v.id)
     setActiveColor(match ? match.id : "")
+    setAngleId(angleViews[0].id)
+  }
+
+  function selectAngle(a: AngleView) {
+    setAngleId(a.id)
   }
 
   return (
-    <section className="relative mx-auto flex min-h-[calc(100vh-96px)] max-w-7xl flex-col items-center px-6 pb-16 md:px-10 lg:flex-row lg:items-stretch lg:px-14">
+    <div className="mx-auto max-w-7xl px-6 pb-12 md:px-10 lg:px-14">
+    <section className="relative flex min-h-[calc(100vh-220px)] flex-col items-center lg:flex-row lg:items-stretch">
       {/* Watermark */}
       <span
         aria-hidden="true"
@@ -119,14 +140,15 @@ export function ProductDetail() {
         </div>
 
         {/* Shoe */}
-        <div key={active.id} className="relative animate-[fadeInShoe_0.45s_ease-out]">
+        <div key={heroKey} className="relative animate-[fadeInShoe_0.45s_ease-out]">
           <Image
-            src={active.image || "/placeholder.svg"}
-            alt={`${product.name} in ${active.name}`}
+            src={heroImage || "/placeholder.svg"}
+            alt={heroAlt}
             width={720}
             height={520}
             priority
-            className="h-auto w-[min(80vw,640px)] -rotate-[18deg] object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.55)]"
+            style={{ transform: `rotate(${heroRotate}deg)` }}
+            className="h-auto w-[min(80vw,640px)] object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.55)] transition-transform duration-500"
           />
         </div>
       </div>
@@ -136,5 +158,9 @@ export function ProductDetail() {
         <VariantCarousel activeId={active.id} onSelect={selectVariant} />
       </div>
     </section>
+
+    {/* Multi-angle views strip */}
+    <AngleStrip activeId={angleId} onSelect={selectAngle} />
+    </div>
   )
 }
