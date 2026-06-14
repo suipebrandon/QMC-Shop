@@ -1,9 +1,10 @@
 "use client"
 
 import Image from "next/image"
-import { angleViews, type AngleView } from "@/lib/product"
+import { type AngleView } from "@/lib/product"
 
 type Props = {
+  views: AngleView[]
   activeId: string
   onSelect: (a: AngleView) => void
 }
@@ -18,7 +19,7 @@ const accents = [
   "from-amber-500 to-rose-500",
 ]
 
-export function AngleStrip({ activeId, onSelect }: Props) {
+export function AngleStrip({ views, activeId, onSelect }: Props) {
   return (
     <div className="relative z-10 w-full pb-4">
       <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -30,7 +31,7 @@ export function AngleStrip({ activeId, onSelect }: Props) {
         role="listbox"
         aria-label="Shoe angle views"
       >
-        {angleViews.map((a, i) => {
+        {views.map((a, i) => {
           const isActive = a.id === activeId
           return (
             <button

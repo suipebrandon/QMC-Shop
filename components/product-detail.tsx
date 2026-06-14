@@ -3,32 +3,33 @@
 import { useState } from "react"
 import Image from "next/image"
 import { ShoppingCart } from "lucide-react"
-import { colorways, sizes, product, angleViews, type Colorway, type AngleView } from "@/lib/product"
+import { colorways, sizes, product, angleViewsByModel, type Colorway, type AngleView } from "@/lib/product"
 import { VariantCarousel } from "@/components/variant-carousel"
 import { AngleStrip } from "@/components/angle-strip"
 
 export function ProductDetail() {
   const [active, setActive] = useState<Colorway>(colorways[0])
   const [activeColor, setActiveColor] = useState<string>(colorways[0].id)
-  const [angleId, setAngleId] = useState<string>(angleViews[0].id)
+  const [angleId, setAngleId] = useState<string>("hero")
   const [size, setSize] = useState<number>(40)
 
-  const angle = angleViews.find((a) => a.id === angleId) ?? angleViews[0]
-  // The angle views belong to the hero (White / Red) shoe. When a non-default
-  // angle is selected, it drives the hero image; otherwise the colorway does.
-  const isAngleView = angleId !== angleViews[0].id
+  // Angle set follows the currently selected shoe model.
+  const views = angleViewsByModel[active.model]
+  const angle = views.find((a) => a.id === angleId) ?? views[0]
+  // "hero" uses the colorway's default image; any other angle drives the hero.
+  const isAngleView = angleId !== "hero"
   const heroImage = isAngleView ? angle.image : active.image
   const heroRotate = isAngleView ? angle.rotate : -18
   const heroAlt = isAngleView
-    ? `${product.name} — ${angle.label} view`
+    ? `${product.name} ${active.name} — ${angle.label} view`
     : `${product.name} in ${active.name}`
   // re-trigger the fade animation on any change
-  const heroKey = isAngleView ? `angle-${angle.id}` : `color-${active.id}`
+  const heroKey = `${active.id}-${angleId}`
 
   function selectColorway(c: Colorway) {
     setActive(c)
     setActiveColor(c.id)
-    setAngleId(angleViews[0].id)
+    setAngleId("hero")
   }
 
   function selectVariant(v: Colorway) {
@@ -36,7 +37,7 @@ export function ProductDetail() {
     // sync swatch if the variant matches one of the colorways
     const match = colorways.find((c) => c.id === v.id)
     setActiveColor(match ? match.id : "")
-    setAngleId(angleViews[0].id)
+    setAngleId("hero")
   }
 
   function selectAngle(a: AngleView) {
@@ -160,7 +161,7 @@ export function ProductDetail() {
     </section>
 
     {/* Multi-angle views strip */}
-    <AngleStrip activeId={angleId} onSelect={selectAngle} />
+    <AngleStrip views={views} activeId={angleId} onSelect={selectAngle} />
     </div>
   )
 }
